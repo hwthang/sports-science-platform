@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: sports-science-platform
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/demo-ssp
+    username: postgres
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
