@@ -1,0 +1,78 @@
+<div class="mx-auto flex max-w-3xl flex-col gap-6 p-6">
+  <header class="border-b border-border pb-3">
+    <h1 class="text-xl font-semibold">Demo UI</h1>
+    <p class="text-sm">Mỗi phần gồm ví dụ chạy thật và đoạn mã hướng dẫn sử dụng.</p>
+  </header>
+
+  <section class="flex flex-col gap-3 rounded-control border border-border p-4">
+    <h2 class="font-semibold">Button</h2>
+    <div class="flex items-center gap-3">
+      <app-ssp-button (click)="clicks.set(clicks() + 1)">Bấm tôi</app-ssp-button>
+      <app-ssp-button [disabled]="true">Vô hiệu hóa</app-ssp-button>
+      <span class="text-sm">Số lần bấm: {{ clicks() }}</span>
+    </div>
+    <pre class="overflow-x-auto rounded-control border border-border bg-muted p-3 text-sm">{{
+      buttonUsage
+    }}</pre>
+  </section>
+
+  <section class="flex flex-col gap-3 rounded-control border border-border p-4">
+    <h2 class="font-semibold">Input</h2>
+    <app-ssp-input
+      label="Tên hiển thị"
+      placeholder="Nhập ít nhất 3 ký tự"
+      [error]="nameError()"
+      [(value)]="name"
+    />
+    <p class="text-sm">Giá trị: "{{ name() }}"</p>
+    <pre class="overflow-x-auto rounded-control border border-border bg-muted p-3 text-sm">{{
+      inputUsage
+    }}</pre>
+  </section>
+
+  <section class="flex flex-col gap-3 rounded-control border border-border p-4">
+    <h2 class="font-semibold">Dropdown</h2>
+    <app-ssp-dropdown
+      label="Vai trò"
+      placeholder="Chọn vai trò"
+      [options]="roles"
+      [(value)]="role"
+    />
+    <p class="text-sm">Giá trị: "{{ role() }}"</p>
+    <pre class="overflow-x-auto rounded-control border border-border bg-muted p-3 text-sm">{{
+      dropdownUsage
+    }}</pre>
+  </section>
+
+  <section class="flex flex-col gap-3 rounded-control border border-border p-4">
+    <h2 class="font-semibold">Datepicker</h2>
+    <app-ssp-datepicker label="Ngày sinh" [(value)]="birthday" />
+    <p class="text-sm">Giá trị: "{{ birthday() }}"</p>
+    <pre class="overflow-x-auto rounded-control border border-border bg-muted p-3 text-sm">{{
+      datepickerUsage
+    }}</pre>
+  </section>
+
+  <section class="flex flex-col gap-3 rounded-control border border-border p-4">
+    <h2 class="font-semibold">Modal</h2>
+    <div>
+      <app-ssp-button (click)="modalOpen.set(true)">Mở modal</app-ssp-button>
+    </div>
+    <app-ssp-modal title="Xác nhận" [(open)]="modalOpen">
+      <p class="mb-3">Nội dung bất kỳ đặt trong thẻ modal.</p>
+      <app-ssp-button (click)="modalOpen.set(false)">Đóng</app-ssp-button>
+    </app-ssp-modal>
+    <pre class="overflow-x-auto rounded-control border border-border bg-muted p-3 text-sm">{{
+      modalUsage
+    }}</pre>
+  </section>
+
+  <section class="flex flex-col gap-3 rounded-control border border-border p-4">
+    <h2 class="font-semibold">Table</h2>
+    <app-ssp-table [columns]="columns" [rows]="rows" />
+    <app-ssp-table [columns]="columns" [rows]="[]" emptyText="Chưa có dữ liệu" />
+    <pre class="overflow-x-auto rounded-control border border-border bg-muted p-3 text-sm">{{
+      tableUsage
+    }}</pre>
+  </section>
+</div>

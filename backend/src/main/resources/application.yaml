@@ -14,6 +14,26 @@ spring:
     properties:
       hibernate:
         format_sql: true
-
+  mvc:
+    problemdetails:
+      # Bật trả lỗi chuẩn RFC 9457 (application/problem+json: type, title, status, detail)
+      # cho các ngoại lệ Spring MVC tự sinh (sai kiểu tham số, thiếu body, 405...).
+      # Nhờ vậy mọi lỗi API có cùng một định dạng, client chỉ cần xử lý một kiểu.
+      enabled: true
 server:
   port: 8080
+
+# Cấu hình riêng của ứng dụng (không phải của Spring), đọc bằng @Value hoặc
+# @ConfigurationProperties khi viết phần phát hành JWT.
+app:
+  jwt:
+    # Khóa ký token (HMAC). Ai có khóa này đều tạo được token hợp lệ nên chỉ lấy từ biến
+    # môi trường JWT_SECRET, không ghi vào file. Với HS256 nên dài từ 32 byte trở lên.
+    # Placeholder được resolve khi có bean đọc giá trị này, nên chưa đặt biến cũng chưa lỗi
+    # cho tới khi code dùng tới.
+    secret: ${JWT_SECRET}
+    # Thời gian sống của access token (định dạng Duration của Spring: 30m, 1h, 7d).
+    # Ngắn thì token bị lộ ít nguy hiểm hơn nhưng phải đăng nhập lại thường xuyên hơn.
+    ttl: 1h
+
+  domains: ${APP_DOMAINS}

@@ -1,3 +1,13 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+/* Design token đặt theo vai trò. Khi có thiết kế chính thức, chỉ cần đổi giá trị ở đây. */
+@theme {
+  --color-border: #d4d4d8;
+  --color-border-strong: #71717a;
+  --color-surface: #ffffff;
+  --color-muted: #f4f4f5;
+  --color-danger: #dc2626;
+  --radius-control: 0.25rem;
+}
