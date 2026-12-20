@@ -4,6 +4,13 @@
     @if (auth.user(); as user) {
       <span class="text-sm">{{ user.username }}</span>
     }
+    <app-ssp-button (click)="profileOpen.set(true)">Hồ sơ</app-ssp-button>
     <app-ssp-button (click)="auth.logout()">Đăng xuất</app-ssp-button>
   </div>
 </div>
+
+<app-ssp-modal title="Hồ sơ cá nhân" [(open)]="profileOpen">
+  @if (profileOpen()) {
+    <app-profile-form />
+  }
+</app-ssp-modal>

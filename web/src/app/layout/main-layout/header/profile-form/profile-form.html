@@ -1,0 +1,14 @@
+@if (loading()) {
+  <p class="text-sm">Đang tải...</p>
+} @else if (failed()) {
+  <p class="text-sm">Không tải được hồ sơ.</p>
+} @else if (user(); as u) {
+  <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+    <dt class="font-semibold">Tên đăng nhập</dt>
+    <dd>{{ u.username }}</dd>
+    <dt class="font-semibold">Email</dt>
+    <dd>{{ u.email }}</dd>
+    <dt class="font-semibold">Ngày tạo</dt>
+    <dd>{{ u.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+  </dl>
+}
