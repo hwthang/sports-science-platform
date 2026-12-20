@@ -1,0 +1,5 @@
+<nav class="flex flex-col gap-1 p-2">
+  @for (item of items; track item.link) {
+    <app-menu-item [label]="item.label" [link]="item.link" />
+  }
+</nav>

@@ -1,0 +1,24 @@
+<table class="w-full border-collapse border border-border text-left">
+  <thead class="bg-muted">
+    <tr>
+      @for (column of columns(); track column.key) {
+        <th class="border border-border px-3 py-2 font-semibold">{{ column.label }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track $index) {
+      <tr>
+        @for (column of columns(); track column.key) {
+          <td class="border border-border px-3 py-2">{{ row[column.key] }}</td>
+        }
+      </tr>
+    } @empty {
+      <tr>
+        <td class="border border-border px-3 py-2 text-center" [attr.colspan]="columns().length">
+          {{ emptyText() }}
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
