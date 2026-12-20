@@ -28,6 +28,10 @@
     </scm>
     <properties>
         <java.version>17</java.version>
+        <!-- Một biến phiên bản dùng chung cho mapstruct và mapstruct-processor để hai
+             artifact luôn cùng phiên bản (lệch phiên bản gây lỗi sinh code lúc biên dịch).
+             Spring Boot không quản lý phiên bản MapStruct nên phải khai báo tay. -->
+        <org.mapstruct.version>1.6.3</org.mapstruct.version>
     </properties>
     <dependencies>
         <dependency>
@@ -41,6 +45,43 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- MapStruct: chỉ chứa annotation (@Mapper, @Mapping...) dùng lúc viết code.
+             Việc sinh code ánh xạ Entity <-> DTO do mapstruct-processor làm lúc biên dịch
+             (khai báo ở annotationProcessorPaths bên dưới), không có reflection lúc chạy. -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+            <version>${org.mapstruct.version}</version>
+        </dependency>
+
+        <!-- Spring Security: thêm chuỗi filter chặn mọi request. Mặc định khóa toàn bộ
+             endpoint (401) cho tới khi cấu hình SecurityFilterChain. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <!-- OAuth2 Resource Server: đọc header "Authorization: Bearer <JWT>", kiểm tra chữ ký
+             và hạn token (Nimbus JOSE), rồi nạp danh tính vào SecurityContext. Server không
+             giữ session, mỗi request tự mang token (stateless). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
+
+        <!-- Hỗ trợ test cho hai starter trên (scope test, không vào bản build chạy thật):
+             oauth2-resource-server-test cho phép giả lập JWT (jwt() post-processor),
+             security-test cho phép giả lập người dùng (@WithMockUser). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-test</artifactId>
+            <scope>test</scope>
         </dependency>
 
         <dependency>
@@ -68,6 +109,16 @@
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Cầu nối Lombok và MapStruct. Cả hai đều là annotation processor và cùng sửa
+             cây cú pháp lúc biên dịch. Nếu MapStruct chạy trước Lombok, nó chưa thấy
+             getter/setter/builder do Lombok sinh ra nên mapper thiếu trường. Binding này
+             ép Lombok xử lý trước. Scope provided: chỉ cần lúc biên dịch. -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok-mapstruct-binding</artifactId>
+            <version>0.2.0</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -79,38 +130,35 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>default-compile</id>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>compile</goal>
-                        </goals>
-                        <configuration>
-                            <annotationProcessorPaths>
-                                <path>
-                                    <groupId>org.projectlombok</groupId>
-                                    <artifactId>lombok</artifactId>
-                                </path>
-                            </annotationProcessorPaths>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>default-testCompile</id>
-                        <phase>test-compile</phase>
-                        <goals>
-                            <goal>testCompile</goal>
-                        </goals>
-                        <configuration>
-                            <annotationProcessorPaths>
-                                <path>
-                                    <groupId>org.projectlombok</groupId>
-                                    <artifactId>lombok</artifactId>
-                                </path>
-                            </annotationProcessorPaths>
-                        </configuration>
-                    </execution>
-                </executions>
+                <!-- Khai báo một lần ở cấp plugin để áp dụng cho cả biên dịch code chính
+                     (compile) lẫn code test (testCompile). Trước đây danh sách này được chép
+                     riêng cho từng execution và code chính bị thiếu processor của MapStruct,
+                     nên @Mapper không sinh được lớp triển khai. Khi đã khai báo
+                     annotationProcessorPaths, trình biên dịch chỉ chạy đúng các processor
+                     trong danh sách và không tự tìm thêm trên classpath. -->
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </path>
+                        <!-- Processor của MapStruct: đọc interface @Mapper và sinh lớp
+                             triển khai lúc biên dịch. Phải đứng sau lombok trong danh
+                             sách để Lombok chạy trước. -->
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${org.mapstruct.version}</version>
+                        </path>
+                        <!-- Khi dùng annotationProcessorPaths, processor không tự lấy từ
+                             dependencies nên binding phải khai báo lại ở đây. -->
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>0.2.0</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
             </plugin>
         </plugins>
     </build>
