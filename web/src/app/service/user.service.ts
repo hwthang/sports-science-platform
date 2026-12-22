@@ -6,11 +6,11 @@ import { UserDto } from '../dto/user.dto';
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private readonly USER = API_URL + '/users';
-  private readonly GET_ME_URL = this.USER + '/me';
+  private readonly GET_ME = this.USER + '/me';
 
   private readonly http = inject(HttpClient);
   
   getMe() {
-    return this.http.get<UserDto>(this.GET_ME_URL);
+    return this.http.get<UserDto>(this.GET_ME);
   }
 }

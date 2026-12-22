@@ -1,1 +1,13 @@
-<p>register-form works!</p>
+<form class="flex flex-col gap-4" (submit)="submit($event)">
+  <h1 class="text-lg font-semibold">Đăng ký</h1>
+  <app-ssp-input label="Tên đăng nhập" [(value)]="username" />
+  <app-ssp-input label="Email" type="email" [(value)]="email" />
+  <app-ssp-input label="Mật khẩu" type="password" [(value)]="password" />
+  @if (error()) {
+    <p class="text-sm text-danger">{{ error() }}</p>
+  }
+  <app-ssp-button type="submit" [disabled]="loading()">Tạo tài khoản</app-ssp-button>
+  <p class="text-sm">
+    Đã có tài khoản? <a routerLink="/auth/login" class="underline">Đăng nhập</a>
+  </p>
+</form>

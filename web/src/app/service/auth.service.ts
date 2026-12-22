@@ -16,8 +16,8 @@ interface Session {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly AUTH = API_URL + '/auth';
-  private readonly LOGIN_URL = this.AUTH + '/login';
-  private readonly REGISTER_URL = this.AUTH + '/register';
+  private readonly LOGIN = this.AUTH + '/login';
+  private readonly REGISTER = this.AUTH + '/register';
 
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
@@ -61,9 +61,11 @@ export class AuthService {
   startSession(res: LoginResponseDto) {
     const expiresAt = Date.now() + res.expiresIn * 1000;
 
-    this.session.set({ token: res.accessToken, expiresAt, user: res.user });
+    const storage = { token: res.accessToken, expiresAt, user: res.user };
 
-    localStorage.setItem(SESSION_KEY, JSON.stringify(this.session));
+    this.session.set(storage);
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify(storage));
 
     this.scheduleExpiry(expiresAt);
   }
@@ -90,12 +92,12 @@ export class AuthService {
 
   login(req: LoginRequestDto) {
     return this.http
-      .post<LoginResponseDto>(this.LOGIN_URL, req)
+      .post<LoginResponseDto>(this.LOGIN, req)
       .pipe(tap((res) => this.startSession(res)));
   }
 
   register(req: RegisterRequestDto) {
-    return this.http.post<UserDto>(this.REGISTER_URL, req);
+    return this.http.post<UserDto>(this.REGISTER, req);
   }
 
   logout() {
