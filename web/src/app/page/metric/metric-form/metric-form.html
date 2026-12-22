@@ -1,0 +1,17 @@
+<form class="flex flex-col gap-3" (submit)="submit($event)">
+  <p class="text-sm"><span class="text-danger">*</span> Bắt buộc</p>
+  <app-ssp-input label="Mã * (ví dụ SPRINT_TIME)" [(value)]="code" />
+  <app-ssp-input label="Tên *" [(value)]="name" />
+  <app-ssp-input label="Đơn vị * (ví dụ s, cm, bpm)" [(value)]="unit" />
+  <app-ssp-input label="Mô tả" [(value)]="description" />
+  <app-ssp-dropdown label="Kiểu dữ liệu *" [options]="dataTypes" [(value)]="dataType" />
+  <app-ssp-dropdown label="Hướng tốt hơn" [options]="directions" [(value)]="betterDirection" />
+  <div class="grid grid-cols-2 gap-3">
+    <app-ssp-input label="Giá trị tối thiểu" [suffix]="unit()" [(value)]="minValue" />
+    <app-ssp-input label="Giá trị tối đa" [suffix]="unit()" [(value)]="maxValue" />
+  </div>
+  @if (error()) {
+    <p class="text-sm text-danger">{{ error() }}</p>
+  }
+  <app-ssp-button type="submit" [disabled]="loading()">Tạo chỉ số</app-ssp-button>
+</form>

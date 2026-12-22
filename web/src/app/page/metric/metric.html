@@ -1,0 +1,33 @@
+<div class="flex flex-col gap-4 p-4">
+  <div class="flex items-center justify-between">
+    <h1 class="text-lg font-semibold">Chỉ số</h1>
+    <app-ssp-button (click)="createOpen.set(true)">Thêm chỉ số</app-ssp-button>
+  </div>
+
+  @if (loading()) {
+    <app-ssp-loading label="Đang tải..." />
+  } @else if (failed()) {
+    <div class="flex items-center gap-3">
+      <p class="text-sm text-danger">Không tải được danh sách chỉ số.</p>
+      <app-ssp-button (click)="load()">Thử lại</app-ssp-button>
+    </div>
+  } @else {
+    <app-ssp-table [columns]="columns" [rows]="rows()" emptyText="Chưa có chỉ số nào" />
+
+    <div class="flex items-center justify-between text-sm">
+      <span>Trang {{ pageIndex() + 1 }} / {{ totalPages() || 1 }}</span>
+      <div class="flex gap-2">
+        <app-ssp-button [disabled]="!hasPrevious()" (click)="goTo(pageIndex() - 1)">
+          Trước
+        </app-ssp-button>
+        <app-ssp-button [disabled]="!hasNext()" (click)="goTo(pageIndex() + 1)">Sau</app-ssp-button>
+      </div>
+    </div>
+  }
+</div>
+
+<app-ssp-modal title="Thêm chỉ số" [(open)]="createOpen">
+  @if (createOpen()) {
+    <app-metric-form (saved)="onCreated()" />
+  }
+</app-ssp-modal>
