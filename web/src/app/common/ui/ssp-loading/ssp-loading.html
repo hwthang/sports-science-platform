@@ -1,0 +1,12 @@
+<div class="inline-flex items-center gap-2" role="status" aria-live="polite">
+  <span
+    aria-hidden="true"
+    class="animate-spin rounded-full border-border-strong border-t-transparent"
+    [class]="sizeClass()"
+  ></span>
+  @if (label()) {
+    <span class="text-sm">{{ label() }}</span>
+  } @else {
+    <span class="sr-only">Đang tải</span>
+  }
+</div>
